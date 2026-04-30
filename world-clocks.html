@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Clocks</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --night: #0a0c14;
+    --night-mid: #111520;
+    --night-light: #1a1f30;
+    --gold: #c9a96e;
+    --gold-light: #e8c98a;
+    --steel: #7a8ba8;
+    --mist: rgba(255,255,255,0.06);
+    --glow-ny: #f4a14a;
+    --glow-be: #6ab0e8;
+  }
+
+  body {
+    background: var(--night);
+    color: #e8e4d8;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* Starfield */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 8%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 35%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 18%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 85%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 48% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 62% 90%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 80%, rgba(255,255,255,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: #e8e4d8;
+    text-transform: uppercase;
+  }
+
+  header p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--steel);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0.75rem auto;
+  }
+
+  .clocks-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    justify-content: center;
+    align-items: flex-end;
+    position: relative;
+    z-index: 1;
+    padding: 0 1.5rem;
+  }
+
+  .clock-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 320px;
+  }
+
+  /* City skyline scene container */
+  .scene {
+    width: 320px;
+    height: 320px;
+    position: relative;
+    border-radius: 6px 6px 0 0;
+    overflow: hidden;
+  }
+
+  /* Sky gradient per city */
+  .scene-ny { background: linear-gradient(180deg, #0d0e1a 0%, #1a1428 40%, #2d1f3d 70%, #3d2a1a 100%); }
+  .scene-be { background: linear-gradient(180deg, #060b14 0%, #0d1828 40%, #152235 70%, #1a2a1e 100%); }
+
+  .scene-ny::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    background: linear-gradient(180deg, transparent, rgba(244,161,74,0.08));
+  }
+  .scene-be::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    background: linear-gradient(180deg, transparent, rgba(106,176,232,0.06));
+  }
+
+  /* Moon */
+  .moon {
+    position: absolute;
+    border-radius: 50%;
+    top: 28px;
+  }
+  .moon-ny {
+    right: 52px;
+    width: 22px; height: 22px;
+    background: #f8e8b0;
+    box-shadow: 0 0 18px 6px rgba(248,232,176,0.25), 0 0 40px 14px rgba(248,232,176,0.08);
+  }
+  .moon-be {
+    left: 48px;
+    width: 18px; height: 18px;
+    background: #d8eaf8;
+    box-shadow: 0 0 14px 5px rgba(216,234,248,0.2), 0 0 30px 10px rgba(216,234,248,0.07);
+    clip-path: polygon(30% 0%, 100% 0%, 100% 100%, 30% 100%, 0% 50%);
+    border-radius: 0;
+    transform: rotate(180deg);
+  }
+
+  /* SVG skylines */
+  .skyline-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  /* Clock face container — positioned over the scene */
+  .clock-face-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  canvas {
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
+  }
+
+  /* Bottom info bar */
+  .clock-info {
+    width: 320px;
+    background: var(--night-light);
+    border: 1px solid rgba(201,169,110,0.15);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .city-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #e8e4d8;
+    text-transform: uppercase;
+  }
+
+  .city-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--steel);
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+
+  .digital-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--gold-light);
+    letter-spacing: 0.08em;
+    text-align: right;
+  }
+
+  .tz-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--steel);
+    letter-spacing: 0.1em;
+    text-align: right;
+    margin-top: 3px;
+  }
+
+  footer {
+    margin-top: 3rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: rgba(122,139,168,0.4);
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 700px) {
+    .clocks-wrap { gap: 2rem; }
+    .clock-card, .clock-info { width: 280px; }
+    .scene { width: 280px; height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>World Clocks</h1>
+  <div class="divider"></div>
+  <p>Local time &middot; Live</p>
+</header>
+
+<div class="clocks-wrap">
+
+  <!-- NEW YORK -->
+  <div class="clock-card">
+    <div class="scene scene-ny">
+      <div class="moon moon-ny"></div>
+      <!-- NY Skyline SVG -->
+      <svg class="skyline-svg" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="ny-build" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2a2040"/>
+            <stop offset="100%" stop-color="#150f20"/>
+          </linearGradient>
+          <linearGradient id="ny-glow" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="rgba(244,161,74,0.18)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+        <!-- Ground glow -->
+        <rect x="0" y="160" width="320" height="40" fill="url(#ny-glow)"/>
+        <!-- Background buildings -->
+        <rect x="0" y="120" width="18" height="80" fill="#1a1428" opacity="0.7"/>
+        <rect x="14" y="105" width="14" height="95" fill="#1a1428" opacity="0.7"/>
+        <rect x="24" y="130" width="20" height="70" fill="#1a1428" opacity="0.7"/>
+        <rect x="280" y="115" width="20" height="85" fill="#1a1428" opacity="0.7"/>
+        <rect x="296" y="130" width="24" height="70" fill="#1a1428" opacity="0.7"/>
+        <!-- Main skyline buildings -->
+        <!-- Left cluster -->
+        <rect x="0" y="138" width="22" height="62" fill="url(#ny-build)"/>
+        <rect x="18" y="125" width="16" height="75" fill="url(#ny-build)"/>
+        <rect x="30" y="143" width="18" height="57" fill="url(#ny-build)"/>
+        <!-- Empire State Building (center-left) -->
+        <rect x="52" y="90" width="28" height="110" fill="url(#ny-build)"/>
+        <rect x="60" y="75" width="12" height="20" fill="url(#ny-build)"/>
+        <rect x="65" y="55" width="2" height="24" fill="#c9a96e" opacity="0.9"/>
+        <!-- Chrysler-like spire -->
+        <rect x="88" y="108" width="22" height="92" fill="url(#ny-build)"/>
+        <polygon points="99,88 94,108 104,108" fill="url(#ny-build)"/>
+        <rect x="98" y="68" width="2" height="22" fill="#a0b8c8" opacity="0.7"/>
+        <!-- Mid buildings -->
+        <rect x="112" y="130" width="24" height="70" fill="url(#ny-build)"/>
+        <rect x="132" y="118" width="18" height="82" fill="url(#ny-build)"/>
+        <!-- One WTC-like tower -->
+        <polygon points="155,52 164,52 172,200 148,200" fill="url(#ny-build)"/>
+        <rect x="159" y="44" width="2" height="14" fill="#c9a96e" opacity="0.8"/>
+        <!-- Right mid -->
+        <rect x="178" y="122" width="26" height="78" fill="url(#ny-build)"/>
+        <rect x="200" y="136" width="20" height="64" fill="url(#ny-build)"/>
+        <rect x="216" y="115" width="22" height="85" fill="url(#ny-build)"/>
+        <!-- Brooklyn Bridge suggestion on far right -->
+        <rect x="240" y="145" width="14" height="55" fill="url(#ny-build)"/>
+        <rect x="270" y="148" width="14" height="52" fill="url(#ny-build)"/>
+        <line x1="247" y1="145" x2="277" y2="148" stroke="#3a3050" stroke-width="1.5"/>
+        <line x1="247" y1="145" x2="262" y2="135" stroke="#3a3050" stroke-width="1"/>
+        <line x1="277" y1="148" x2="262" y2="135" stroke="#3a3050" stroke-width="1"/>
+        <rect x="288" y="132" width="32" height="68" fill="url(#ny-build)"/>
+        <!-- Windows — NY warm glow -->
+        <rect x="55" y="96" width="3" height="2" fill="rgba(255,200,100,0.5)"/>
+        <rect x="61" y="96" width="3" height="2" fill="rgba(255,200,100,0.4)"/>
+        <rect x="55" y="102" width="3" height="2" fill="rgba(255,200,100,0.6)"/>
+        <rect x="67" y="102" width="3" height="2" fill="rgba(255,200,100,0.3)"/>
+        <rect x="55" y="108" width="3" height="2" fill="rgba(255,200,100,0.5)"/>
+        <rect x="61" y="108" width="3" height="2" fill="rgba(255,200,100,0.4)"/>
+        <rect x="92" y="114" width="3" height="2" fill="rgba(255,190,80,0.5)"/>
+        <rect x="98" y="114" width="3" height="2" fill="rgba(255,190,80,0.4)"/>
+        <rect x="92" y="120" width="3" height="2" fill="rgba(255,190,80,0.3)"/>
+        <rect x="104" y="120" width="3" height="2" fill="rgba(255,190,80,0.5)"/>
+        <rect x="115" y="136" width="3" height="2" fill="rgba(255,200,100,0.4)"/>
+        <rect x="121" y="136" width="3" height="2" fill="rgba(255,200,100,0.3)"/>
+        <rect x="134" y="124" width="3" height="2" fill="rgba(255,200,100,0.5)"/>
+        <rect x="140" y="130" width="3" height="2" fill="rgba(255,190,80,0.4)"/>
+        <rect x="181" y="128" width="3" height="2" fill="rgba(255,190,80,0.5)"/>
+        <rect x="187" y="128" width="3" height="2" fill="rgba(255,190,80,0.3)"/>
+        <rect x="181" y="135" width="3" height="2" fill="rgba(255,200,100,0.4)"/>
+        <rect x="193" y="135" width="3" height="2" fill="rgba(255,190,80,0.5)"/>
+        <rect x="219" y="120" width="3" height="2" fill="rgba(255,200,100,0.4)"/>
+        <rect x="225" y="126" width="3" height="2" fill="rgba(255,190,80,0.5)"/>
+        <rect x="219" y="132" width="3" height="2" fill="rgba(255,200,100,0.3)"/>
+        <rect x="291" y="138" width="3" height="2" fill="rgba(255,190,80,0.4)"/>
+        <rect x="297" y="138" width="3" height="2" fill="rgba(255,190,80,0.3)"/>
+        <rect x="303" y="144" width="3" height="2" fill="rgba(255,200,100,0.5)"/>
+        <!-- Ground -->
+        <rect x="0" y="196" width="320" height="4" fill="#0d0a14"/>
+      </svg>
+      <!-- Clock -->
+      <div class="clock-face-wrap">
+        <canvas id="c-ny" width="170" height="170"></canvas>
+      </div>
+    </div>
+    <div class="clock-info">
+      <div>
+        <div class="city-name">New York</div>
+        <div class="city-sub">United States</div>
+      </div>
+      <div>
+        <div class="digital-time" id="d-ny">--:--:--</div>
+        <div class="tz-label">EST / EDT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BERLIN -->
+  <div class="clock-card">
+    <div class="scene scene-be">
+      <div class="moon moon-be"></div>
+      <!-- Berlin Skyline SVG -->
+      <svg class="skyline-svg" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="be-build" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#152030"/>
+            <stop offset="100%" stop-color="#080e16"/>
+          </linearGradient>
+          <linearGradient id="be-glow" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="rgba(106,176,232,0.12)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+        <!-- Ground glow -->
+        <rect x="0" y="160" width="320" height="40" fill="url(#be-glow)"/>
+        <!-- Background buildings -->
+        <rect x="0" y="125" width="22" height="75" fill="#0d1824" opacity="0.7"/>
+        <rect x="285" y="130" width="35" height="70" fill="#0d1824" opacity="0.7"/>
+        <!-- TV Tower (Fernsehturm) - Berlin's most iconic -->
+        <!-- Tower pole -->
+        <rect x="155" y="30" width="4" height="170" fill="url(#be-build)"/>
+        <!-- Sphere -->
+        <circle cx="157" cy="85" r="18" fill="#1a2d42"/>
+        <circle cx="157" cy="85" r="18" fill="none" stroke="#2a4060" stroke-width="1"/>
+        <!-- Sphere cross reflection -->
+        <line x1="149" y1="85" x2="165" y2="85" stroke="rgba(200,220,255,0.3)" stroke-width="0.8"/>
+        <line x1="157" y1="77" x2="157" y2="93" stroke="rgba(200,220,255,0.3)" stroke-width="0.8"/>
+        <!-- Antenna tip -->
+        <rect x="156" y="20" width="2" height="14" fill="#6ab0e8" opacity="0.9"/>
+        <!-- Brandenburg Gate suggestion (center-right) -->
+        <rect x="190" y="155" width="50" height="45" fill="url(#be-build)" opacity="0.8"/>
+        <rect x="192" y="148" width="6" height="10" fill="url(#be-build)"/>
+        <rect x="200" y="148" width="6" height="10" fill="url(#be-build)"/>
+        <rect x="208" y="148" width="6" height="10" fill="url(#be-build)"/>
+        <rect x="216" y="148" width="6" height="10" fill="url(#be-build)"/>
+        <rect x="224" y="148" width="6" height="10" fill="url(#be-build)"/>
+        <rect x="232" y="148" width="6" height="10" fill="url(#be-build)"/>
+        <!-- Left cluster -->
+        <rect x="0" y="140" width="24" height="60" fill="url(#be-build)"/>
+        <rect x="20" y="130" width="18" height="70" fill="url(#be-build)"/>
+        <rect x="34" y="148" width="22" height="52" fill="url(#be-build)"/>
+        <!-- Funkturm (radio tower) left -->
+        <line x1="62" y1="60" x2="62" y2="160" stroke="#1a2d42" stroke-width="3"/>
+        <polygon points="55,160 69,160 65,100 59,100" fill="url(#be-build)"/>
+        <rect x="58" y="100" width="8" height="8" fill="#1a2d42"/>
+        <rect x="61" y="55" width="2" height="48" fill="#1e3048"/>
+        <rect x="61" y="48" width="2" height="10" fill="#6ab0e8" opacity="0.6"/>
+        <!-- Mid buildings -->
+        <rect x="78" y="135" width="26" height="65" fill="url(#be-build)"/>
+        <rect x="100" y="125" width="20" height="75" fill="url(#be-build)"/>
+        <rect x="116" y="142" width="18" height="58" fill="url(#be-build)"/>
+        <rect x="130" y="130" width="22" height="70" fill="url(#be-build)"/>
+        <!-- Right of TV Tower -->
+        <rect x="170" y="138" width="18" height="62" fill="url(#be-build)"/>
+        <!-- Right cluster -->
+        <rect x="244" y="132" width="22" height="68" fill="url(#be-build)"/>
+        <rect x="262" y="120" width="20" height="80" fill="url(#be-build)"/>
+        <rect x="278" y="138" width="24" height="62" fill="url(#be-build)"/>
+        <rect x="298" y="128" width="22" height="72" fill="url(#be-build)"/>
+        <!-- Church ruin (Kaiser Wilhelm) -->
+        <rect x="82" y="118" width="20" height="47" fill="url(#be-build)"/>
+        <polygon points="82,118 92,98 102,118" fill="url(#be-build)"/>
+        <!-- Windows — Berlin cool blue glow -->
+        <rect x="81" y="128" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="87" y="128" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="93" y="134" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="81" y="140" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="103" y="130" width="3" height="2" fill="rgba(140,200,255,0.5)"/>
+        <rect x="109" y="136" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="103" y="142" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="133" y="135" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="139" y="141" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="133" y="147" width="3" height="2" fill="rgba(140,200,255,0.5)"/>
+        <rect x="173" y="144" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="179" y="150" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="247" y="138" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="253" y="144" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="265" y="126" width="3" height="2" fill="rgba(140,200,255,0.5)"/>
+        <rect x="271" y="132" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="265" y="138" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="281" y="144" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="301" y="134" width="3" height="2" fill="rgba(140,200,255,0.4)"/>
+        <rect x="307" y="140" width="3" height="2" fill="rgba(140,200,255,0.3)"/>
+        <rect x="301" y="146" width="3" height="2" fill="rgba(140,200,255,0.5)"/>
+        <!-- Sphere windows lit -->
+        <circle cx="163" cy="83" r="2" fill="rgba(180,220,255,0.5)"/>
+        <circle cx="151" cy="87" r="2" fill="rgba(180,220,255,0.4)"/>
+        <!-- Ground -->
+        <rect x="0" y="196" width="320" height="4" fill="#060c12"/>
+      </svg>
+      <!-- Clock -->
+      <div class="clock-face-wrap">
+        <canvas id="c-be" width="170" height="170"></canvas>
+      </div>
+    </div>
+    <div class="clock-info">
+      <div>
+        <div class="city-name">Berlin</div>
+        <div class="city-sub">Germany</div>
+      </div>
+      <div>
+        <div class="digital-time" id="d-be">--:--:--</div>
+        <div class="tz-label">CET / CEST</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Timezones &mdash; America/New_York &middot; Europe/Berlin</footer>
+
+<script>
+function drawClock(canvas, tz) {
+  const ctx = canvas.getContext('2d');
+  const now = new Date();
+
+  const getPart = (part) => parseInt(new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, [part]: '2-digit', hour12: false
+  }).format(now));
+
+  const h = getPart('hour');
+  const m = getPart('minute');
+  const s = getPart('second');
+  const ms = now.getMilliseconds();
+
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const r = W / 2 - 8;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Clock glass face
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(8, 10, 18, 0.72)';
+  ctx.fill();
+
+  // Outer rim
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(201,169,110,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Inner rim
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 5, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(201,169,110,0.15)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+
+  // Tick marks
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    const isMajor = i % 5 === 0;
+    const isQuarter = i % 15 === 0;
+    const len = isQuarter ? 12 : isMajor ? 8 : 4;
+    const width = isQuarter ? 2 : isMajor ? 1.2 : 0.7;
+    const outer = r - 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
+    ctx.lineTo(cx + Math.cos(a) * (outer - len), cy + Math.sin(a) * (outer - len));
+    ctx.strokeStyle = isQuarter ? 'rgba(201,169,110,0.9)' : isMajor ? 'rgba(201,169,110,0.5)' : 'rgba(201,169,110,0.2)';
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  // Hour numerals
+  const nums = [12,1,2,3,4,5,6,7,8,9,10,11];
+  ctx.font = '400 10px "Cormorant Garamond", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(232,196,138,0.75)';
+  nums.forEach((n, i) => {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    const nr = r - 22;
+    ctx.fillText(n, cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+  });
+
+  // Draw hand helper
+  function hand(angle, length, backLen, width, color, capColor) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, backLen);
+    ctx.lineTo(0, -length);
+    ctx.stroke();
+    if (capColor) {
+      ctx.strokeStyle = capColor;
+      ctx.lineWidth = width * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -length * 0.6);
+      ctx.lineTo(0, -length);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const hourAngle  = (((h % 12) + m / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+  const minAngle   = ((m + s / 60) / 60) * Math.PI * 2 - Math.PI / 2;
+  const secAngle   = ((s + ms / 1000) / 60) * Math.PI * 2 - Math.PI / 2;
+
+  hand(hourAngle, r * 0.50, r * 0.14, 3.5, 'rgba(232,228,216,0.95)', null);
+  hand(minAngle,  r * 0.70, r * 0.14, 2.2, 'rgba(180,185,200,0.9)', null);
+  hand(secAngle,  r * 0.76, r * 0.20, 1.2, '#e24b4a', '#ff7a79');
+
+  // Center jewel
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#c9a96e';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a0c14';
+  ctx.fill();
+}
+
+function updateDigital(elId, tz) {
+  const now = new Date();
+  const fmt = (part) => new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, [part]: '2-digit', hour12: false
+  }).format(now);
+  const h = fmt('hour'), m = fmt('minute'), s = fmt('second');
+  document.getElementById(elId).textContent = [h,m,s].map(v=>v.padStart(2,'0')).join(':');
+}
+
+function tick() {
+  drawClock(document.getElementById('c-ny'), 'America/New_York');
+  drawClock(document.getElementById('c-be'), 'Europe/Berlin');
+  updateDigital('d-ny', 'America/New_York');
+  updateDigital('d-be', 'Europe/Berlin');
+  requestAnimationFrame(tick);
+}
+
+tick();
+</script>
+</body>
+</html>
